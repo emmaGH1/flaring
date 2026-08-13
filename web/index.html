@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>flaring — FXRP spend cap</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0e1013;
+        --card: #171a1f;
+        --line: #2a3038;
+        --text: #e8eaed;
+        --muted: #9aa3ad;
+        --ok: #6ee7b7;
+        --hold: #fbbf24;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.45;
+      }
+      main { max-width: 880px; margin: 0 auto; padding: 32px 20px 64px; }
+      h1 { font-size: 1.6rem; margin: 0 0 8px; }
+      p.lead { color: var(--muted); margin: 0 0 24px; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 24px; }
+      .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+      .label { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+      .value { font-variant-numeric: tabular-nums; margin-top: 6px; word-break: break-all; }
+      a { color: #93c5fd; }
+      table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+      th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+      th { color: var(--muted); font-weight: 600; }
+      .ok { color: var(--ok); }
+      .hold { color: var(--hold); }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.82rem; }
+      button {
+        background: #1f6feb;
+        color: white;
+        border: 0;
+        border-radius: 8px;
+        padding: 8px 12px;
+        cursor: pointer;
+      }
+      .err { color: #fca5a5; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>flaring</h1>
+      <p class="lead">
+        An XRPL payment mints FXRP into a Flare Smart Account. A per-payment cap
+        either releases it to the contractor or holds it. Live on Coston2.
+      </p>
+      <div class="grid">
+        <div class="card"><div class="label">Network</div><div class="value">Coston2 (114)</div></div>
+        <div class="card"><div class="label">Per-payment cap</div><div class="value" id="limit">…</div></div>
+        <div class="card"><div class="label">Held in policy</div><div class="value" id="held">…</div></div>
+        <div class="card"><div class="label">Policy contract</div><div class="value mono" id="policy"></div></div>
+      </div>
+      <p>
+        <button id="refresh" type="button">Refresh events</button>
+        <span id="status" class="label"></span>
+      </p>
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>Status</th>
+              <th>Amount</th>
+              <th>Recipient</th>
+              <th>Tx</th>
+            </tr>
+          </thead>
+          <tbody id="rows">
+            <tr><td colspan="4">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+    <script>
+      const POLICY = "0x35c7ed90b145a1aa11cbf3b3fab4573f9e0da02e";
+      const FXRP = "0x0b6A3645c240605887a5532109323A3E12273dc7";
+      const EXPLORER = "https://coston2-explorer.flare.network";
+      const RPC = "https://coston2-api.flare.network/ext/C/rpc";
+      const RELEASED = "0xea006d9e185879efe3ff0a8bdb8f248f7f9aa776e13e2a2bd3926f61c181d1bd";
+      const HELD = "0x40447c75aa5226b3980a39ba9413f3ae15a70c584922834450b0e2ee815adb7a";
+
+      document.getElementById("policy").innerHTML =
+        `<a href="${EXPLORER}/address/${POLICY}">${POLICY.slice(0, 10)}…${POLICY.slice(-4)}</a>`;
+
+      function short(addr) {
+        return `${addr.slice(0, 6)}…${addr.slice(-4)}`;
+      }
+      function topicAddress(topic) {
+        return `0x${topic.slice(26)}`;
+      }
+      function formatFxrp(hex) {
+        return (Number(BigInt(hex)) / 1e6).toString();
+      }
+      async function rpc(method, params) {
+        const res = await fetch(RPC, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+        });
+        const json = await res.json();
+        if (json.error) throw new Error(json.error.message);
+        return json.result;
+      }
+
+      async function load() {
+        const status = document.getElementById("status");
+        status.textContent = "loading";
+        try {
+          const [limitHex, heldHex, logs] = await Promise.all([
+            rpc("eth_call", [{ to: POLICY, data: "0x7329966f" }, "latest"]),
+            rpc("eth_call", [
+              { to: FXRP, data: "0x70a08231" + POLICY.slice(2).toLowerCase().padStart(64, "0") },
+              "latest",
+            ]),
+            fetch(
+              `${EXPLORER}/api?module=logs&action=getLogs&fromBlock=34027000&toBlock=latest&address=${POLICY}`,
+            ).then((r) => r.json()),
+          ]);
+          document.getElementById("limit").textContent = `${formatFxrp(limitHex)} FXRP`;
+          document.getElementById("held").textContent = `${formatFxrp(heldHex)} FXRP`;
+          const rows = (logs.result || [])
+            .filter((log) => log.topics[0] === RELEASED || log.topics[0] === HELD)
+            .sort((a, b) => Number(BigInt(b.blockNumber) - BigInt(a.blockNumber)))
+            .map((log) => {
+              const kind = log.topics[0] === RELEASED ? "released" : "held";
+              const cls = kind === "released" ? "ok" : "hold";
+              const recipient = topicAddress(log.topics[2]);
+              return `<tr>
+                <td class="${cls}">${kind}</td>
+                <td>${formatFxrp(log.data)} FXRP</td>
+                <td class="mono"><a href="${EXPLORER}/address/${recipient}">${short(recipient)}</a></td>
+                <td class="mono"><a href="${EXPLORER}/tx/${log.transactionHash}">${log.transactionHash.slice(0, 10)}…</a></td>
+              </tr>`;
+            });
+          document.getElementById("rows").innerHTML =
+            rows.join("") || `<tr><td colspan="4">No events yet.</td></tr>`;
+          status.textContent = `${rows.length} events`;
+        } catch (error) {
+          status.innerHTML = `<span class="err">${error.message}</span>`;
+        }
+      }
+
+      document.getElementById("refresh").addEventListener("click", load);
+      load();
+    </script>
+  </body>
+</html>
