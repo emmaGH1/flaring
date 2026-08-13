@@ -4,33 +4,28 @@
 !.env.example
 *.pem
 *.key
-id_rsa*
 
-# deps / build
-node_modules/
-dist/
-build/
-out/
-cache/
-artifacts/
-typechain-types/
-broadcast/
-lib/
-coverage/
-
-# tooling
-.pnpm-store/
+# vscode / editors
+.vscode
+.idea
 .DS_Store
+.claude/
 Thumbs.db
+
+# hardhat / foundry / node
+artifacts
+cache
+cache_forge
+deployments
+node_modules
+typechain-types
+dist
+build
+out
+broadcast
+coverage
 *.log
-.idea/
-.vscode/
 *.tsbuildinfo
 
-# foundry / hardhat leftovers if they appear
-cache_forge/
-out/
-broadcast/
-
-# local deploy notes that might contain keys
+# local
 .deploys.local.json
