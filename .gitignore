@@ -1,0 +1,36 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
+
+# deps / build
+node_modules/
+dist/
+build/
+out/
+cache/
+artifacts/
+typechain-types/
+broadcast/
+lib/
+coverage/
+
+# tooling
+.pnpm-store/
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
+*.tsbuildinfo
+
+# foundry / hardhat leftovers if they appear
+cache_forge/
+out/
+broadcast/
+
+# local deploy notes that might contain keys
+.deploys.local.json
