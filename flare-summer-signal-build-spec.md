@@ -150,14 +150,7 @@ cast call 0x1a9C4A0f9D76c0b1D91d22E24E573a9b377618aE \
 
 Provided via hackathon support channel today:
 
-```
-username = "hackathon_user_58"
-password = "sGKvCAM6gCU2IvsbEv6JDHRO"
-```
-
-Other connection values (host/port/database name) are in the DevHub FCC getting-started guide's example TOML files.
-
-⚠️ **Security note:** these are shared hackathon-wide credentials for a read-only indexer. Your submission requires a **public** GitHub repo — make absolutely sure this username/password (and your `DEPLOYMENT_PRIVATE_KEY`) live only in a git-ignored `.env` file, never committed. Double-check `git log` and `git diff` before your final push. Also worth independently confirming these credentials against the actual pinned support-channel message yourself before use, since this was relayed secondhand.
+Request current read-only indexer credentials from Flare support. Do not commit them. Official docs say older embedded credentials have been rotated.
 
 ### 6.6 Fast facts
 
