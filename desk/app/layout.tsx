@@ -18,7 +18,8 @@ const jakarta = Plus_Jakarta_Sans({
   style: ["normal", "italic"],
 });
 
-export const dynamic = "force-dynamic";
+// ponytail: removed `dynamic = "force-dynamic"` from the layout — it bails out
+// every page to dynamic, which `output: "export"` cannot render for GitHub Pages.
 
 export const viewport: Viewport = {
   width: "device-width",

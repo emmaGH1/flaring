@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import path from "node:path";
 
 const repo = process.env.GITHUB_REPOSITORY?.split("/")[1] ?? "flaring";
 const isGithubActions = !!process.env.GITHUB_ACTIONS;
@@ -17,6 +18,8 @@ const nextConfig: NextConfig = {
   },
   basePath,
   trailingSlash,
+  // ponytail: lock the workspace root to the desk package so the parent pnpm-lock.yaml doesn't confuse Next.js.
+  outputFileTracingRoot: path.join(__dirname),
 };
 
 export default nextConfig;
