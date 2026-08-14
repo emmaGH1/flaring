@@ -1,5 +1,6 @@
 packages:
   - "."
+  - "desk"
 allowBuilds:
   esbuild: true
   bufferutil: true

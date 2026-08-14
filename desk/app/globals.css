@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-page: #E4E3EA;
+  --color-container: #EDECEF;
+  --color-surface: #FFFFFF;
+  --color-ink: #1A1A18;
+  --color-body: #3A3A38;
+  --color-brand: #E01B44;
+  --color-released: #2E6F40;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-jakarta), "Plus Jakarta Sans", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+  }
+}
+
+/* Masks the noisy fringe around the red dot-matrix sphere while keeping
+   the real alpha channel intact. */
+.sphere-mask {
+  -webkit-mask-image: radial-gradient(circle, black 88%, transparent 100%);
+  mask-image: radial-gradient(circle, black 88%, transparent 100%);
+}
+
+/* Subtle animated live indicator. */
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-released);
+  display: inline-block;
+  animation: liveDot 1.6s ease-in-out infinite;
+}
+
+@keyframes liveDot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(46, 111, 64, 0.55); }
+  50% { box-shadow: 0 0 0 5px rgba(46, 111, 64, 0); }
+}
+
+/* Scrollbar — tuned to the cool lavender shell. */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #DEDBE6;
+}
+::-webkit-scrollbar-thumb {
+  background: #A7A3B3;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #7D7989;
+}
